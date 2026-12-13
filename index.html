@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bank Exam Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+/* ========================= */
+/* TIMER AREA */
+/* ========================= */
+
+#timer-container{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:#f4f6f9;
+    padding-bottom:10px;
+}
+
+#timer{
+    background:#222;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.timer-buttons{
+    text-align:center;
+}
+
+#pauseBtn,
+#resumeBtn{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin:5px;
+}
+
+#pauseBtn{
+    background:#ff9800;
+    color:white;
+}
+
+#resumeBtn{
+    background:#28a745;
+    color:white;
+}
+
+.question{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.question h3{
+    margin-bottom:15px;
+}
+
+.option{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.option:hover{
+    background:#f0f0f0;
+}
+
+.selected{
+    background:#cfe2ff;
+    border:2px solid #0d6efd;
+}
+
+.mark-btn{
+    margin-top:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#ff9800;
+    color:white;
+}
+
+.marked{
+    background:#ffcc80 !important;
+}
+
+.review-marked{
+    background:#e0e0e0 !important;
+    border:2px solid #9e9e9e;
+}
+
+.clear-btn{
+    margin-top:10px;
+    margin-left:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#dc3545;
+    color:white;
+}
+
+.submit-btn{
+    width:100%;
+    padding:15px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.result-box{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.review-btn{
+    padding:12px 20px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#007bff;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.review-question{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+.unanswered{
+    color:orange;
+    font-weight:bold;
+}
+
+.correct-answer{
+    background:#d4edda;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.disabled-option{
+    pointer-events:none;
+    opacity:0.6;
+}
+
+.disabled-btn{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Bank Exam MCQ Quiz</h1>
+
+<!-- ========================= -->
+<!-- TIMER -->
+<!-- ========================= -->
+
+<div id="timer-container">
+
+    <div id="timer">
+        Time Left: 20:00
+    </div>
+
+    <div class="timer-buttons">
+
+        <button id="pauseBtn" onclick="pauseTimer()">
+            Pause
+        </button>
+
+        <button id="resumeBtn" onclick="resumeTimer()" disabled>
+            Resume
+        </button>
+
+    </div>
+
+</div>
+
+<div id="quiz"></div>
+
+<button class="submit-btn" onclick="submitQuiz()">
+Submit Quiz
+</button>
+
+</div>
+
+<script>
+
+// ===============================
+// QUESTIONS AREA
+// ===============================
+
+const questions = [
+{q:"Which of the following National Parks was the first National Park established in India in 1936, originally named Hailey National Park, and is presently located in Uttarakhand?", options:["Kanha National Park","Jim Corbett National Park","Kaziranga National Park","Bandipur National Park"], answer:1},
+
+{q:"Hemis National Park, located in the Union Territory of Ladakh, is an important static GK topic because it is recognised as which of the following?", options:["Smallest National Park in India","First Marine National Park in India","Largest National Park in India","First Floating National Park in India"], answer:2},
+
+{q:"Which National Park located in the Andaman and Nicobar Islands is recognised as the smallest National Park in India, covering approximately 5.19 square kilometres?", options:["South Button Island National Park","Middle Button Island National Park","North Button Island National Park","Campbell Bay National Park"], answer:0},
+
+{q:"Keibul Lamjao National Park, located in Manipur, is globally significant because it is recognised as which of the following unique ecosystems?", options:["Largest mangrove forest in the world","Largest tropical evergreen forest in India","First marine protected National Park in India","World's only floating National Park"], answer:3},
+
+{q:"Which National Park in Madhya Pradesh is associated with the Cheetah Reintroduction Project, marking the world's first intercontinental translocation of a large carnivore?", options:["Kanha National Park","Panna National Park","Kuno National Park","Bandhavgarh National Park"], answer:2},
+
+{q:"Mukurthi National Park, situated in Tamil Nadu, is particularly important for its conservation of which of the following ecosystems?", options:["Shola–grassland ecosystem","Tropical thorn forest ecosystem","Mangrove ecosystem","Cold desert ecosystem"], answer:0},
+
+{q:"Which National Park in Assam is popularly known as the 'Amazon of the East' because of its dense tropical evergreen rainforests and is also known as Jeypore Rainforest?", options:["Nameri National Park","Dehing Patkai National Park","Dibru-Saikhowa National Park","Rajiv Gandhi Orang National Park"], answer:1},
+
+{q:"Valmiki National Park, located in Bihar, forms an important part of which transboundary conservation landscape along the India–Nepal border?", options:["Great Manas Landscape","Nilgiri Biosphere Landscape","Terai Arc Landscape","Eastern Himalayan Landscape"], answer:2},
+
+{q:"Which National Park in Rajasthan is considered the most important stronghold of the Great Indian Bustard (GIB) and is situated in the Thar Desert?", options:["Desert National Park","Keoladeo Ghana National Park","Ranthambore National Park","Sariska National Park"], answer:0},
+
+{q:"Manas National Park, situated along the India–Bhutan international border in Assam, has received which of the following important recognitions?", options:["Ramsar site only","UNESCO World Heritage Site and Tiger Reserve","UNESCO Global Geopark only","Biosphere Reserve without Tiger Reserve status"], answer:1},
+
+{q:"Sundarbans National Park, located in West Bengal, is internationally famous for its unique ecosystem and is recognised as which of the following?", options:["World's largest cold desert ecosystem","Largest alpine meadow ecosystem","Largest tropical grassland ecosystem","World's largest mangrove forest"], answer:3},
+
+{q:"Velavadar National Park, located in Gujarat, is primarily associated with the conservation of which animal species?", options:["Asiatic Lion","One-horned Rhinoceros","Blackbuck","Great Indian Bustard"], answer:2},
+
+{q:"Namdapha National Park, situated in Arunachal Pradesh, is particularly significant because it protects which of the following natural resources?", options:["The largest intact tract of tropical evergreen forest in India","The largest mangrove forest in India","The largest cold desert ecosystem in India","The largest floating wetland ecosystem in India"], answer:0},
+
+{q:"Raimona National Park, situated in Assam, is an important component of which larger conservation landscape and is associated with the region near India, Bhutan and Bangladesh?", options:["Terai Arc Landscape","Great Manas Landscape","Nilgiri Landscape","Sundarbans Landscape"], answer:1},
+
+{q:"Nokrek National Park, located in Meghalaya, is particularly important for its position within the Nokrek Biosphere Reserve and its association with which of the following?", options:["Blackbuck conservation","Mangrove conservation","One-horned rhinoceros conservation","Gene pool centre of wild citrus species"], answer:3},
+
+{q:"Keoladeo Ghana National Park, situated in Bharatpur, Rajasthan, is especially famous for which of the following conservation-related features?", options:["Migratory birds and winter waterfowl","Royal Bengal Tigers and mangroves","Great Indian Bustard and desert vegetation","Red pandas and Himalayan forests"], answer:0},
+
+{q:"Dampa National Park, located in Mizoram, forms an important transboundary conservation landscape associated with which neighbouring country?", options:["Nepal","Bangladesh","Myanmar","Bhutan"], answer:2},
+
+{q:"Kanha National Park, located in Madhya Pradesh, is particularly famous for the conservation of which combination of wildlife species?", options:["Asiatic Lions and Blackbucks","Tigers and Barasingha (Swamp Deer)","One-horned Rhinoceros and Elephants","Red Pandas and Snow Leopards"], answer:1},
+
+{q:"Bandipur National Park, located in Karnataka, is an important protected area forming part of which internationally recognised ecological region?", options:["Sundarbans Biosphere Reserve","Great Himalayan Biosphere Reserve","Nilgiri Biosphere Reserve","Nokrek Biosphere Reserve"], answer:2},
+
+{q:"Pin Valley National Park, situated in Himachal Pradesh, is characterised by which of the following geographical and ecological features?", options:["High-altitude cold desert ecosystem of Spiti Valley","Tropical evergreen forests of the Western Ghats","Mangrove forests of the eastern coast","Alpine grasslands of the Garhwal Himalayas"], answer:0},
+
+{q:"Which of the following National Parks is particularly associated with Red Panda conservation in the Eastern Himalayan region of West Bengal?", options:["Gorumara National Park","Buxa National Park","Jaldapara National Park","Neora Valley National Park"], answer:3},
+
+{q:"Kaziranga National Park, located in Assam in the Brahmaputra floodplain, is internationally famous for the conservation of which animal?", options:["Asiatic Lion","Indian One-horned Rhinoceros","Great Indian Bustard","Blackbuck"], answer:1},
+
+{q:"Valley of Flowers National Park and Nanda Devi National Park, both situated in Uttarakhand, jointly share which important international recognition?", options:["UNESCO World Heritage Site recognition","Ramsar Wetland recognition","UNESCO Global Geopark recognition","International Tiger Reserve recognition"], answer:0},
+
+{q:"Panna National Park, located in Madhya Pradesh, is geographically associated with which plateau and is also known for its diamond-bearing riverbeds?", options:["Deccan Plateau and Godavari River","Malwa Plateau and Chambal River","Vindhyan Plateau and Ken River","Chota Nagpur Plateau and Damodar River"], answer:2},
+
+{q:"Which of the following National Parks is correctly matched with the state in which it is located?", options:["Mollem National Park – Gujarat","Mouling National Park – Arunachal Pradesh","Betla National Park – Bihar","Dachigam National Park – Himachal Pradesh"], answer:1},
+
+{q:"The National Parks of Andaman and Nicobar Islands include several island-based protected areas. Which of the following is NOT located in this Union Territory?", options:["Campbell Bay National Park","Galathea National Park","Saddle Peak National Park","Sariska National Park"], answer:3},
+
+{q:"Which of the following combinations correctly represents the National Parks located in Andhra Pradesh?", options:["Sri Venkateswara, Rajiv Gandhi and Papikonda National Parks","Nagarahole, Bandipur and Kudremukh National Parks","Kanha, Panna and Pench National Parks","Valmiki, Betla and Hazaribagh National Parks"], answer:0},
+
+{q:"Mouling and Namdapha are two important National Parks located in which Indian state, known for its rich biodiversity and Eastern Himalayan forests?", options:["Assam","Meghalaya","Arunachal Pradesh","Nagaland"], answer:2},
+
+{q:"Which of the following National Parks is NOT located in Assam?", options:["Kaziranga National Park","Nokrek National Park","Manas National Park","Dehing Patkai National Park"], answer:1},
+
+{q:"Valmiki National Park and Betla National Park are respectively located in which of the following states?", options:["Jharkhand and Bihar","Bihar and Jharkhand","Bihar and Chhattisgarh","Uttar Pradesh and Bihar"], answer:1},
+
+{q:"Indravati, Kanger Valley (Kanger Ghati) and Guru Ghasi Das National Parks are all located in which Indian state?", options:["Jharkhand","Madhya Pradesh","Odisha","Chhattisgarh"], answer:3},
+
+{q:"Blackbuck, Gir Forest, Marine (Gulf of Kachchh) and Vansda are four National Parks associated with which state?", options:["Gujarat","Rajasthan","Maharashtra","Goa"], answer:0},
+
+{q:"Kalesar and Sultanpur National Parks, both of which are important for state-wise National Park identification questions, are located in which state?", options:["Punjab","Haryana","Uttarakhand","Uttar Pradesh"], answer:1},
+
+{q:"Pin Valley, Inderkilla, Khirganga and Simbalbara are National Parks located in which Indian state?", options:["Uttarakhand","Jammu and Kashmir","Himachal Pradesh","Sikkim"], answer:2},
+
+{q:"Dachigam, Kazinag and City Forest (Salim Ali) National Parks are associated with which Union Territory?", options:["Ladakh","Chandigarh","Delhi","Jammu and Kashmir"], answer:3},
+
+{q:"Betla and Hazaribagh National Parks are important protected areas located in which Indian state?", options:["Jharkhand","Bihar","Chhattisgarh","Odisha"], answer:0},
+
+{q:"Which of the following sets contains only National Parks located in Karnataka?", options:["Bandipur, Periyar and Kudremukh","Bandipur, Bannerghatta and Kudremukh","Anshi, Gir and Nagarahole","Bannerghatta, Silent Valley and Anshi"], answer:1},
+
+{q:"Eravikulam, Periyar, Silent Valley, Anamudi Shola and Pambadum Shola are National Parks associated with which Indian state?", options:["Tamil Nadu","Karnataka","Kerala","Andhra Pradesh"], answer:2},
+
+{q:"Hemis associated with which of the following Union Territories?", options:["Jammu and Kashmir","Ladakh","Himachal Pradesh","Uttarakhand"], answer:1},
+
+{q:"Which of the following combinations correctly identifies National Parks located in Madhya Pradesh?", options:["Bandhavgarh, Kanha, Panna and Satpura","Bandipur, Kanha, Periyar and Pench","Kanha, Betla, Sanjay and Gir","Panna, Kaziranga, Pench and Van Vihar"], answer:0},
+
+{q:"Chandoli, Navegaon, Sanjay Gandhi (Borivali), Tadoba and Gugamal National Parks are located in which state?", options:["Gujarat","Goa","Karnataka","Maharashtra"], answer:3},
+
+{q:"Keibul Lamjao and Sirohi National Parks are associated with which North-Eastern Indian state?", options:["Meghalaya","Manipur","Mizoram","Nagaland"], answer:1},
+
+{q:"Balphakram and Nokrek National Parks, which are important protected areas in the Garo Hills region, are located in which state?", options:["Mizoram","Nagaland","Meghalaya","Tripura"], answer:2},
+
+{q:"Murlen and Phawngpui (Blue Mountain) National Parks are located in which Indian state, which forms part of the Indo-Myanmar biodiversity hotspot?", options:["Mizoram","Manipur","Meghalaya","Arunachal Pradesh"], answer:0},
+
+{q:"Ntangki National Park, also known as Intanki National Park, is located in which North-Eastern state of India?", options:["Tripura","Nagaland","Assam","Mizoram"], answer:1},
+
+{q:"Bhitarkanika and Simlipal National Parks, which are important protected areas of eastern India, are located in which state?", options:["West Bengal","Jharkhand","Chhattisgarh","Odisha"], answer:3},
+
+{q:"Which of the following National Parks is correctly matched with Rajasthan and its famous bird conservation significance?", options:["Desert National Park – Great Indian Bustard","Keoladeo Ghana National Park – Red Panda","Ranthambore National Park – Blackbuck","Sariska National Park – One-horned Rhinoceros"], answer:0},
+
+{q:"Khangchendzonga National Park, which is known for its high-altitude Himalayan ecosystem and rich biodiversity, is located in which state?", options:["Arunachal Pradesh","Uttarakhand","Sikkim","Himachal Pradesh"], answer:2},
+
+{q:"Guindy, Gulf of Mannar Marine, Indira Gandhi (Anamalai), Mudumalai, Mukurthi and Palani Hills are associated with which Indian state?", options:["Kerala","Tamil Nadu","Karnataka","Andhra Pradesh"], answer:1},
+
+{q:"Kasu Brahmananda Reddy, Mrugavani and Mahavir Harina Vanasthali National Parks are located in which Indian state?", options:["Andhra Pradesh","Maharashtra","Karnataka","Telangana"], answer:3},
+
+{q:"Bison (Rajbari) and Clouded Leopard National Parks are associated with which North-Eastern Indian state?", options:["Tripura","Meghalaya","Manipur","Nagaland"], answer:0},
+
+{q:"Dudhwa National Park, an important protected area associated with the Terai ecosystem and located near the India–Nepal border, is situated in which state?", options:["Bihar","Uttarakhand","Uttar Pradesh","Haryana"], answer:2},
+
+{q:"Gangotri, Jim Corbett, Nanda Devi, Rajaji, Valley of Flowers and Govind Pashu Vihar are protected areas associated with which Indian state?", options:["Himachal Pradesh","Uttarakhand","Jammu and Kashmir","Sikkim"], answer:1},
+
+{q:"Sundarbans, Gorumara, Jaldapara, Singalila, Buxa and Neora Valley National Parks are located in which Indian state?", options:["Assam","Odisha","Sikkim","West Bengal"], answer:3},
+];
+
+
+
+// ===============================
+// VARIABLES
+// ===============================
+
+let userAnswers = new Array(questions.length).fill(null);
+
+let markedForReview = new Array(questions.length).fill(false);
+
+let submitted = false;
+
+// ===============================
+// LOAD QUIZ
+// ===============================
+
+function loadQuiz(){
+
+    const quizDiv = document.getElementById("quiz");
+
+    questions.forEach((question,index)=>{
+
+        const qDiv = document.createElement("div");
+
+        qDiv.classList.add("question");
+
+        qDiv.id = `question_${index}`;
+
+        qDiv.innerHTML = `
+        <h3>Q${index+1}. ${question.q}</h3>
+        `;
+
+        question.options.forEach((option,optIndex)=>{
+
+            const opt = document.createElement("div");
+
+            opt.classList.add("option");
+
+            opt.innerText = option;
+
+            opt.onclick = ()=>selectOption(index,optIndex,opt);
+
+            opt.id = `q${index}_opt${optIndex}`;
+
+            qDiv.appendChild(opt);
+
+        });
+
+        // MARK BUTTON
+
+        const markBtn = document.createElement("button");
+
+        markBtn.innerText = "Mark For Review";
+
+        markBtn.classList.add("mark-btn");
+
+        markBtn.onclick = ()=>toggleMark(index,markBtn);
+
+        qDiv.appendChild(markBtn);
+
+        // CLEAR BUTTON
+
+        const clearBtn = document.createElement("button");
+
+        clearBtn.innerText = "Clear";
+
+        clearBtn.classList.add("clear-btn");
+
+        clearBtn.onclick = ()=>clearAnswer(index);
+
+        qDiv.appendChild(clearBtn);
+
+        quizDiv.appendChild(qDiv);
+
+    });
+
+}
+
+// ===============================
+// SELECT OPTION
+// ===============================
+
+function selectOption(qIndex,optIndex,element){
+
+    if(submitted) return;
+
+    userAnswers[qIndex] = optIndex;
+
+    const options = document.querySelectorAll(`[id^="q${qIndex}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+}
+
+// ===============================
+// MARK FOR REVIEW
+// ===============================
+
+function toggleMark(index,button){
+
+    markedForReview[index] = !markedForReview[index];
+
+    const questionBox = document.getElementById(`question_${index}`);
+
+    if(markedForReview[index]){
+
+        button.classList.add("marked");
+
+        button.innerText = "Marked For Review";
+
+        questionBox.classList.add("review-marked");
+
+    }else{
+
+        button.classList.remove("marked");
+
+        button.innerText = "Mark For Review";
+
+        questionBox.classList.remove("review-marked");
+
+    }
+
+}
+
+// ===============================
+// CLEAR ANSWER
+// ===============================
+
+function clearAnswer(index){
+
+    if(submitted) return;
+
+    userAnswers[index] = null;
+
+    const options = document.querySelectorAll(`[id^="q${index}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+}
+
+// ===============================
+// SUBMIT QUIZ
+// ===============================
+
+function submitQuiz(){
+
+    if(submitted) return;
+
+    submitted = true;
+
+    clearInterval(timer);
+
+    let score = 0;
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        if(userAns === null){
+
+            unansweredCount++;
+
+        }
+        else if(userAns === question.answer){
+
+            score += 1;
+            correctCount++;
+
+        }
+        else{
+
+            score -= 0.25;
+            wrongCount++;
+
+        }
+
+    });
+
+    let attempted = correctCount + wrongCount;
+
+    let accuracy = attempted > 0
+    ? ((correctCount/attempted)*100).toFixed(2)
+    : 0;
+
+    document.body.innerHTML = `
+
+    <div class="container">
+
+        <div class="result-box">
+
+            <h1>Quiz Submitted ✅</h1>
+
+            <h2>Total Score: ${score.toFixed(2)}</h2>
+
+            <h3>Correct Answers: ${correctCount}</h3>
+
+            <h3>Wrong Answers: ${wrongCount}</h3>
+
+            <h3>Unanswered Questions: ${unansweredCount}</h3>
+
+            <h3>Accuracy: ${accuracy}%</h3>
+
+            <button class="review-btn" onclick="reviewAnswers()">
+            Review Answers
+            </button>
+
+            <div id="reviewSection"></div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+// ===============================
+// REVIEW ANSWERS
+// ===============================
+
+function reviewAnswers(){
+
+    const reviewSection = document.getElementById("reviewSection");
+
+    let html = `<h1 style="margin-top:40px;">Review Section</h1>`;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        let status = "";
+        let marks = "";
+
+        if(userAns === null){
+
+            status = `<span class="unanswered">Unanswered</span>`;
+            marks = `0 Marks`;
+
+        }
+        else if(userAns === question.answer){
+
+            status = `<span class="correct">Correct ✅</span>`;
+            marks = `+1 Mark`;
+
+        }
+        else{
+
+            status = `<span class="wrong">Wrong ❌</span>`;
+            marks = `-0.25 Mark`;
+
+        }
+
+        html += `
+
+        <div class="review-question">
+
+            <h3>Q${index+1}. ${question.q}</h3>
+
+            <p>${status}</p>
+
+            <p><b>Marks:</b> ${marks}</p>
+
+            <p>
+            <b>Your Answer:</b>
+            ${
+                userAns === null
+                ? "Not Attempted"
+                : question.options[userAns]
+            }
+            </p>
+
+            <div class="correct-answer">
+            <b>Correct Answer:</b>
+            ${question.options[question.answer]}
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    reviewSection.innerHTML = html;
+
+}
+
+// ===============================
+// TIMER
+// ===============================
+
+let time = 2700;
+
+let timer;
+
+let isPaused = false;
+
+function startTimer(){
+
+    timer = setInterval(()=>{
+
+        if(!isPaused){
+
+            let minutes = Math.floor(time/60);
+
+            let seconds = time%60;
+
+            document.getElementById("timer").innerText =
+            `Time Left: ${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+
+            time--;
+
+            if(time < 0){
+
+                clearInterval(timer);
+
+                alert("Time is up! Quiz auto-submitted.");
+
+                submitQuiz();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+// ===============================
+// PAUSE TIMER
+// ===============================
+
+function pauseTimer(){
+
+    if(submitted) return;
+
+    isPaused = true;
+
+    document.getElementById("pauseBtn").disabled = true;
+
+    document.getElementById("resumeBtn").disabled = false;
+
+    // Disable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.add("disabled-option");
+    });
+
+    // Disable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = true;
+        btn.classList.add("disabled-btn");
+    });
+
+}
+// ===============================
+// RESUME TIMER
+// ===============================
+
+function resumeTimer(){
+
+    if(submitted) return;
+
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = false;
+
+    document.getElementById("resumeBtn").disabled = true;
+
+    // Enable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.remove("disabled-option");
+    });
+
+    // Enable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = false;
+        btn.classList.remove("disabled-btn");
+    });
+
+}
+// ===============================
+
+loadQuiz();
+
+startTimer();
+
+</script>
+
+</body>
+</html>
